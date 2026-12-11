@@ -1,0 +1,17 @@
+﻿info:
+  name: Create Personal Category
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{expense_base_url}}/category'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Transport",
+        "user_id": 1
+      }
+  auth:
+    type: bearer
+    token: '{{token}}'

@@ -1,0 +1,10 @@
+﻿name: Local
+variables:
+  - name: user_base_url
+    value: http://localhost:8081
+  - name: expense_base_url
+    value: http://localhost:8082
+  - name: grpc_url
+    value: grpc://localhost:50051
+  - name: token
+    value: ''

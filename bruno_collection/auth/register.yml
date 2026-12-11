@@ -1,0 +1,16 @@
+﻿info:
+  name: Register
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{user_base_url}}/register'
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Artem",
+        "username": "artem",
+        "password": "secret123"
+      }
+  auth: inherit

@@ -1,0 +1,18 @@
+﻿info:
+  name: Create Record
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{expense_base_url}}/record'
+  body:
+    type: json
+    data: |-
+      {
+        "user_id": 1,
+        "category_id": 1,
+        "amount": 245.50
+      }
+  auth:
+    type: bearer
+    token: '{{token}}'

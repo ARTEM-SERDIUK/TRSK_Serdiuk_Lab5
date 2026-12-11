@@ -1,0 +1,17 @@
+﻿info:
+  name: Validate User
+  type: grpc
+  seq: 1
+grpc:
+  url: '{{grpc_url}}'
+  method: /auth.AuthService/ValidateUser
+  body: grpc
+  protoPath: ../../proto/auth.proto
+  methodType: unary
+  metadata:
+    - name: authorization
+      value: 'Bearer {{token}}'
+  message: |-
+    {
+      "user_id": 1
+    }

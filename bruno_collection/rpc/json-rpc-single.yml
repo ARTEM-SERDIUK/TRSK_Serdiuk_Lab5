@@ -1,0 +1,23 @@
+﻿info:
+  name: JSON-RPC Single Create Record
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{expense_base_url}}/rpc'
+  body:
+    type: json
+    data: |-
+      {
+        "jsonrpc": "2.0",
+        "method": "create_record",
+        "params": {
+          "user_id": 1,
+          "category_id": 1,
+          "amount": 75.0
+        },
+        "id": 1
+      }
+  auth:
+    type: bearer
+    token: '{{token}}'

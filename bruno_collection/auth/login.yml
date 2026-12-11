@@ -1,0 +1,15 @@
+info:
+  name: Login
+  type: http
+  seq: 1
+http:
+  method: POST
+  url: '{{user_base_url}}/login'
+  body:
+    type: json
+    data: |-
+      {
+        "username": "artem",
+        "password": "secret123"
+      }
+  auth: inherit
