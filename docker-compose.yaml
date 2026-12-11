@@ -1,0 +1,78 @@
+services:
+  user_db:
+    image: postgres:16-alpine
+    container_name: lab5-user-db
+    environment:
+      POSTGRES_USER: ${USER_DB_USER:-user_service}
+      POSTGRES_PASSWORD: ${USER_DB_PASSWORD:-user_pass}
+      POSTGRES_DB: ${USER_DB_NAME:-user_db}
+    ports:
+      - "5433:5432"
+    volumes:
+      - user_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${USER_DB_USER:-user_service} -d ${USER_DB_NAME:-user_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  expense_db:
+    image: postgres:16-alpine
+    container_name: lab5-expense-db
+    environment:
+      POSTGRES_USER: ${EXPENSE_DB_USER:-expense_service}
+      POSTGRES_PASSWORD: ${EXPENSE_DB_PASSWORD:-expense_pass}
+      POSTGRES_DB: ${EXPENSE_DB_NAME:-expense_db}
+    ports:
+      - "5434:5432"
+    volumes:
+      - expense_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${EXPENSE_DB_USER:-expense_service} -d ${EXPENSE_DB_NAME:-expense_db}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  user_service:
+    build:
+      context: ./user_service
+      dockerfile: Dockerfile
+    container_name: lab5-user-service
+    environment:
+      FLASK_APP: app.py
+      DATABASE_URL: postgresql+psycopg2://${USER_DB_USER:-user_service}:${USER_DB_PASSWORD:-user_pass}@user_db:5432/${USER_DB_NAME:-user_db}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:-lab5-super-secret-jwt-key}
+      GRPC_PORT: 50051
+    ports:
+      - "8081:8080"
+      - "50051:50051"
+    depends_on:
+      user_db:
+        condition: service_healthy
+    command: sh -c "START_GRPC_ON_INIT=false python -c 'from app import app, db; app.app_context().push(); db.create_all()' && gunicorn --workers 1 --threads 4 --bind 0.0.0.0:8080 app:app"
+    restart: unless-stopped
+
+  expense_service:
+    build:
+      context: ./expense_service
+      dockerfile: Dockerfile
+    container_name: lab5-expense-service
+    environment:
+      FLASK_APP: app.py
+      DATABASE_URL: postgresql+psycopg2://${EXPENSE_DB_USER:-expense_service}:${EXPENSE_DB_PASSWORD:-expense_pass}@expense_db:5432/${EXPENSE_DB_NAME:-expense_db}
+      USER_SERVICE_GRPC_TARGET: user_service:50051
+    ports:
+      - "8082:8080"
+    depends_on:
+      expense_db:
+        condition: service_healthy
+      user_service:
+        condition: service_started
+    command: sh -c "START_GRPC_ON_INIT=false python -c 'from app import app, db; app.app_context().push(); db.create_all()' && gunicorn --workers 1 --threads 4 --bind 0.0.0.0:8080 app:app"
+    restart: unless-stopped
+
+volumes:
+  user_postgres_data:
+  expense_postgres_data:
